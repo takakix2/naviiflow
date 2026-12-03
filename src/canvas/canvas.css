@@ -1,0 +1,694 @@
+/* Theme: every colour below is one of these. colorMode picks the set; an app
+   can override any of them on .naviiflow-container. */
+.naviiflow-container {
+  --naviiflow-bg: #f8fafc;
+  --naviiflow-accent: #0284c7;
+  --naviiflow-accent-soft: rgba(2, 132, 199, 0.12);
+  --naviiflow-pattern: #cbd5e1;
+  --naviiflow-label-text: #1e293b;
+  --naviiflow-label-bg: #ffffff;
+  --naviiflow-edge: #64748b;
+  --naviiflow-edge-hover: #334155;
+  --naviiflow-edge-selected: #e11d48;
+  --naviiflow-edge-draft: #94a3b8;
+  --naviiflow-node-bg: #ffffff;
+  --naviiflow-node-border: #cbd5e1;
+  --naviiflow-node-text: #0f172a;
+  --naviiflow-node-shadow: rgba(15, 23, 42, 0.12);
+  --naviiflow-handle: #94a3b8;
+  --naviiflow-valid: #16a34a;
+  --naviiflow-valid-soft: rgba(22, 163, 74, 0.3);
+  --naviiflow-invalid: #cbd5e1;
+  --naviiflow-minimap-bg: #f1f5f9;
+  --naviiflow-minimap-node: #cbd5e1;
+  --naviiflow-minimap-mask: rgba(241, 245, 249, 0.6);
+  color-scheme: light;
+}
+
+.naviiflow-container.naviiflow-dark {
+  --naviiflow-bg: #0f172a;
+  --naviiflow-accent: #38bdf8;
+  --naviiflow-accent-soft: rgba(56, 189, 248, 0.12);
+  --naviiflow-pattern: #334155;
+  --naviiflow-label-text: #e2e8f0;
+  --naviiflow-label-bg: #0f172a;
+  --naviiflow-edge: #38bdf8;
+  --naviiflow-edge-hover: #7dd3fc;
+  --naviiflow-edge-selected: #f43f5e;
+  --naviiflow-edge-draft: #94a3b8;
+  --naviiflow-node-bg: #1e293b;
+  --naviiflow-node-border: #475569;
+  --naviiflow-node-text: #f8fafc;
+  --naviiflow-node-shadow: rgba(0, 0, 0, 0.35);
+  --naviiflow-handle: #94a3b8;
+  --naviiflow-valid: #22c55e;
+  --naviiflow-valid-soft: rgba(34, 197, 94, 0.3);
+  --naviiflow-invalid: #334155;
+  --naviiflow-minimap-bg: #0b1222;
+  --naviiflow-minimap-node: #334155;
+  --naviiflow-minimap-mask: rgba(15, 23, 42, 0.6);
+  color-scheme: dark;
+}
+
+.naviiflow-container {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--naviiflow-bg);
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+}
+
+.naviiflow-container.naviiflow-selection-on-drag {
+  cursor: default;
+}
+
+.naviiflow-container.naviiflow-pan-ready,
+.naviiflow-container.naviiflow-pan-ready .naviiflow-node {
+  cursor: grab;
+}
+
+.naviiflow-container.naviiflow-panning,
+.naviiflow-container.naviiflow-panning .naviiflow-node {
+  cursor: grabbing;
+}
+
+.naviiflow-selection-box {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 1px solid var(--naviiflow-accent);
+  background: var(--naviiflow-accent-soft);
+  pointer-events: none;
+  z-index: 5;
+}
+
+/* <Background>: under the world */
+.naviiflow-background {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--naviiflow-background-color, transparent);
+}
+
+.naviiflow-background-pattern.dots {
+  fill: var(--naviiflow-background-pattern-color, var(--naviiflow-pattern));
+}
+
+.naviiflow-background-pattern.lines,
+.naviiflow-background-pattern.cross {
+  stroke: var(--naviiflow-background-pattern-color, var(--naviiflow-pattern));
+}
+
+.naviiflow-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  transform-origin: 0 0;
+}
+
+.naviiflow-edge-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.naviiflow-edge-hit {
+  fill: none;
+  stroke: transparent;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+
+.naviiflow-edge-label {
+  fill: var(--naviiflow-label-text);
+  font-size: 12px;
+  pointer-events: none;
+  user-select: none;
+}
+
+.naviiflow-edge-label-bg {
+  fill: var(--naviiflow-label-bg);
+  pointer-events: none;
+}
+
+/* HTML over the edges (EdgeLabelRenderer), in world coordinates, above nodes */
+.naviiflow-edge-labels {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.naviiflow-edge-path {
+  fill: none;
+  stroke: var(--naviiflow-edge);
+  stroke-width: 2.5;
+  pointer-events: none;
+  transition: stroke 0.12s ease;
+}
+
+.naviiflow-edge:hover .naviiflow-edge-path {
+  stroke: var(--naviiflow-edge-hover);
+  stroke-width: 3;
+}
+
+.naviiflow-edge-selected .naviiflow-edge-path {
+  stroke: var(--naviiflow-edge-selected);
+  stroke-width: 3.5;
+}
+
+.naviiflow-edge-draft {
+  fill: none;
+  stroke: var(--naviiflow-edge-draft);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  pointer-events: none;
+}
+
+/* The node wrapper only places and sizes the node; how it looks belongs to
+   its component (as in React Flow). Handles are positioned against it. */
+.naviiflow-node {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  cursor: move;
+}
+
+.naviiflow-default-node {
+  box-sizing: border-box;
+  min-width: 120px;
+  height: 100%;
+  padding: 10px 14px;
+  background: var(--naviiflow-node-bg);
+  border: 1px solid var(--naviiflow-node-border);
+  border-radius: 10px;
+  color: var(--naviiflow-node-text);
+  font-size: 13px;
+  text-align: center;
+  box-shadow: 0 6px 18px var(--naviiflow-node-shadow);
+}
+
+.naviiflow-default-node-selected {
+  border-color: var(--naviiflow-accent);
+  box-shadow: 0 0 0 2px var(--naviiflow-accent-soft), 0 8px 22px var(--naviiflow-node-shadow);
+}
+
+.naviiflow-handle {
+  position: absolute;
+  box-sizing: border-box;
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  background: var(--naviiflow-handle);
+  border: 2px solid var(--naviiflow-bg);
+  cursor: crosshair;
+  transition: transform 0.12s ease, background-color 0.12s ease, opacity 0.12s ease;
+  /* Above the resize lines (2), below the resize corners (4): a handle in the middle of a side must
+     start a line, not a resize (React Flow gets the same order from the handles coming later). */
+  z-index: 3;
+}
+
+/* Default place: the middle of its side. `style` / `class` can move it. */
+.naviiflow-handle-top {
+  top: 0;
+  left: 50%;
+}
+
+.naviiflow-handle-bottom {
+  top: 100%;
+  left: 50%;
+}
+
+.naviiflow-handle-left {
+  top: 50%;
+  left: 0;
+}
+
+.naviiflow-handle-right {
+  top: 50%;
+  left: 100%;
+}
+
+/* Larger invisible hit area so handles stay easy to grab when zoomed out */
+.naviiflow-handle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+}
+
+.naviiflow-handle:hover {
+  transform: scale(1.35);
+  background: var(--naviiflow-accent);
+}
+
+.naviiflow-handle-status-valid {
+  background: var(--naviiflow-valid);
+  transform: scale(1.35);
+  box-shadow: 0 0 0 3px var(--naviiflow-valid-soft);
+}
+
+.naviiflow-handle-closest {
+  background: var(--naviiflow-valid);
+  transform: scale(1.6);
+  box-shadow: 0 0 0 4px var(--naviiflow-valid-soft);
+}
+/* The first handle of a click connection (connectOnClick), waiting for the second. */
+.naviiflow-handle-click-connecting {
+  background: var(--naviiflow-valid);
+  box-shadow: 0 0 0 4px var(--naviiflow-valid-soft);
+}
+
+.naviiflow-handle-status-invalid {
+  background: var(--naviiflow-invalid);
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.naviiflow-handle-not-connectable,
+.naviiflow-handle-not-connectable:hover {
+  cursor: inherit;
+  transform: none;
+}
+
+/* Node toolbars: screen coordinates, above everything in the canvas */
+.naviiflow-node-toolbars {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.naviiflow-node-toolbar,
+.naviiflow-edge-toolbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: all;
+}
+
+/* NodeResizer: a 1px line on each side, with a wider invisible grip (::after) */
+.naviiflow-resize-line {
+  position: absolute;
+  border: 0 solid var(--naviiflow-accent);
+  z-index: 2;
+}
+
+.naviiflow-resize-line::after {
+  content: '';
+  position: absolute;
+}
+
+.naviiflow-resize-line.naviiflow-resize-top,
+.naviiflow-resize-line.naviiflow-resize-bottom {
+  left: 0;
+  width: 100%;
+  height: 0;
+  cursor: ns-resize;
+}
+
+.naviiflow-resize-line.naviiflow-resize-top {
+  top: 0;
+  border-top-width: 1px;
+}
+
+.naviiflow-resize-line.naviiflow-resize-bottom {
+  top: 100%;
+  border-top-width: 1px;
+}
+
+.naviiflow-resize-line.naviiflow-resize-top::after,
+.naviiflow-resize-line.naviiflow-resize-bottom::after {
+  left: 0;
+  right: 0;
+  top: -5px;
+  height: 10px;
+}
+
+.naviiflow-resize-line.naviiflow-resize-left,
+.naviiflow-resize-line.naviiflow-resize-right {
+  top: 0;
+  height: 100%;
+  width: 0;
+  cursor: ew-resize;
+}
+
+.naviiflow-resize-line.naviiflow-resize-left {
+  left: 0;
+  border-left-width: 1px;
+}
+
+.naviiflow-resize-line.naviiflow-resize-right {
+  left: 100%;
+  border-left-width: 1px;
+}
+
+.naviiflow-resize-line.naviiflow-resize-left::after,
+.naviiflow-resize-line.naviiflow-resize-right::after {
+  top: 0;
+  bottom: 0;
+  left: -5px;
+  width: 10px;
+}
+
+.naviiflow-resize-handle {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--naviiflow-accent);
+  border-radius: 2px;
+  background: var(--naviiflow-bg);
+  z-index: 4;
+}
+
+.naviiflow-resize-handle.naviiflow-resize-top-left {
+  left: 0;
+  top: 0;
+  cursor: nwse-resize;
+}
+
+.naviiflow-resize-handle.naviiflow-resize-top-right {
+  left: 100%;
+  top: 0;
+  cursor: nesw-resize;
+}
+
+.naviiflow-resize-handle.naviiflow-resize-bottom-left {
+  left: 0;
+  top: 100%;
+  cursor: nesw-resize;
+}
+
+.naviiflow-resize-handle.naviiflow-resize-bottom-right {
+  left: 100%;
+  top: 100%;
+  cursor: nwse-resize;
+}
+
+/* Panel: pinned to a side or corner of the canvas */
+.naviiflow-panel {
+  position: absolute;
+  z-index: 7;
+  margin: 15px;
+}
+
+.naviiflow-panel-top-left {
+  top: 0;
+  left: 0;
+}
+
+.naviiflow-panel-top-center {
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.naviiflow-panel-top-right {
+  top: 0;
+  right: 0;
+}
+
+.naviiflow-panel-bottom-left {
+  bottom: 0;
+  left: 0;
+}
+
+.naviiflow-panel-bottom-center {
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.naviiflow-panel-bottom-right {
+  bottom: 0;
+  right: 0;
+}
+
+.naviiflow-panel-center-left {
+  top: 50%;
+  left: 0;
+  transform: translateY(-50%);
+}
+
+.naviiflow-panel-center-right {
+  top: 50%;
+  right: 0;
+  transform: translateY(-50%);
+}
+
+/* MiniMap defaults; the props override them */
+.naviiflow-minimap {
+  background: var(--naviiflow-minimap-bg);
+  cursor: default;
+}
+
+.naviiflow-minimap-node {
+  fill: var(--naviiflow-minimap-node);
+  stroke: none;
+}
+
+.naviiflow-minimap-node.selected {
+  fill: var(--naviiflow-accent);
+}
+
+/* An edge on the minimap (`showEdges`): ComfyUI's light grey line, a dot at each end. */
+.naviiflow-minimap-edge {
+  stroke: var(--naviiflow-minimap-edge, #b3b3b3);
+  fill: var(--naviiflow-minimap-edge, #b3b3b3);
+}
+
+.naviiflow-minimap-mask {
+  fill: var(--naviiflow-minimap-mask);
+  stroke: none;
+}
+
+/* The visible area as a shape of its own (for a frame, as ComfyUI's): unpainted by default. */
+.naviiflow-minimap-viewport {
+  fill: none;
+  stroke: none;
+}
+
+/* hideOffscreenElements: kept in the DOM (and measured), not painted, not hit. */
+.naviiflow-culled {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* The pick-up areas at an edge's ends when the canvas has onReconnect: invisible, but hit. */
+.naviiflow-edge-reconnect {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: move;
+}
+
+/* The box left around a box-selection: drag it to move the selected nodes, right-click it for a menu. */
+.naviiflow-nodes-selection {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  border: 1px dashed var(--naviiflow-accent);
+  background: var(--naviiflow-accent-soft);
+  cursor: grab;
+  z-index: 1;
+}
+
+/* <ViewportPortal>: world coordinates, above the nodes; children opt in to the pointer. */
+.naviiflow-viewport-portal {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* animated edges: dashes run along the line, as in React Flow. */
+.naviiflow-edge-animated .naviiflow-edge-path {
+  stroke-dasharray: 5;
+  animation: naviiflow-dashdraw 0.5s linear infinite;
+}
+@keyframes naviiflow-dashdraw {
+  from {
+    stroke-dashoffset: 10;
+  }
+}
+
+/* <Controls> */
+.naviiflow-controls {
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: var(--naviiflow-node-shadow);
+}
+.naviiflow-controls-horizontal {
+  flex-direction: row;
+}
+.naviiflow-controls-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--naviiflow-node-border);
+  background: var(--naviiflow-node-bg);
+  color: var(--naviiflow-node-text);
+  cursor: pointer;
+}
+.naviiflow-controls-horizontal .naviiflow-controls-button {
+  border-bottom: none;
+  border-right: 1px solid var(--naviiflow-node-border);
+}
+.naviiflow-controls-button:last-child {
+  border: none;
+}
+.naviiflow-controls-button:hover:not(:disabled) {
+  background: var(--naviiflow-accent-soft);
+}
+.naviiflow-controls-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+/* type: 'group' (React Flow's): a box that holds child nodes. */
+.naviiflow-group-node {
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  border: 1px solid var(--naviiflow-node-border);
+  border-radius: 6px;
+  background: var(--naviiflow-accent-soft);
+}
+.naviiflow-group-node-selected {
+  border-color: var(--naviiflow-accent);
+}
+
+/* Screen-reader text: in the page, not on screen. */
+.naviiflow-a11y-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Reached with the keyboard: show where focus is (a pointer press shows nothing). */
+.naviiflow-node:focus {
+  outline: none;
+}
+.naviiflow-node:focus-visible {
+  outline: 2px solid var(--naviiflow-accent);
+  outline-offset: 2px;
+}
+.naviiflow-edge:focus {
+  outline: none;
+}
+.naviiflow-edge:focus-visible .naviiflow-edge-path {
+  stroke: var(--naviiflow-accent);
+}
+
+/* The right-click menu (ContextMenu): on the page, not in the canvas, so it carries its own
+   colours; light unless opened with colorMode 'dark'. As wide as its words wherever it opens (a
+   fixed box near the right edge would otherwise be only as wide as the room left); a short window
+   scrolls inside it. */
+.naviiflow-context-menu {
+  --naviiflow-menu-bg: #ffffff;
+  --naviiflow-menu-border: #cbd5e1;
+  --naviiflow-menu-text: #0f172a;
+  --naviiflow-menu-muted: #64748b;
+  --naviiflow-menu-hover: #e2e8f0;
+  --naviiflow-menu-shadow: rgba(15, 23, 42, 0.18);
+  position: fixed;
+  z-index: 1000;
+  width: max-content;
+  min-width: 200px;
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--naviiflow-menu-border);
+  border-radius: 8px;
+  background: var(--naviiflow-menu-bg);
+  color: var(--naviiflow-menu-text);
+  box-shadow: 0 8px 24px var(--naviiflow-menu-shadow);
+  font-size: 13px;
+}
+.naviiflow-context-menu.naviiflow-dark {
+  --naviiflow-menu-bg: #1f2025;
+  --naviiflow-menu-border: #43464e;
+  --naviiflow-menu-text: #e9eaee;
+  --naviiflow-menu-muted: #a3a6ae;
+  --naviiflow-menu-hover: #363940;
+  --naviiflow-menu-shadow: rgba(0, 0, 0, 0.5);
+}
+.naviiflow-context-menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.naviiflow-context-menu-item kbd {
+  font-family: inherit;
+  font-size: 12px;
+  color: var(--naviiflow-menu-muted);
+}
+.naviiflow-context-menu-item:focus-visible {
+  background: var(--naviiflow-menu-hover);
+  outline: none;
+}
+@media (hover: hover) {
+  .naviiflow-context-menu-item:hover:not(:disabled) {
+    background: var(--naviiflow-menu-hover);
+  }
+}
+.naviiflow-context-menu-item:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.naviiflow-context-menu-separator {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--naviiflow-menu-border);
+}
+/* A finger: bigger items, and no keys to show (they only make the menu wider). */
+@media (pointer: coarse) {
+  .naviiflow-context-menu-item {
+    padding: 10px 12px;
+  }
+  .naviiflow-context-menu-item kbd {
+    display: none;
+  }
+}

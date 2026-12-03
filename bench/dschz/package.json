@@ -1,0 +1,20 @@
+{
+  "name": "naviiflow-bench-dschz",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "preview": "vite preview --port 4180 --strictPort"
+  },
+  "dependencies": {
+    "@dschz/solid-flow": "1.0.1",
+    "@solidjs/web": "2.0.3",
+    "solid-js": "2.0.3"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "typescript": "^5.8.3",
+    "vite": "8.3.1"
+  }
+}

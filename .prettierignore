@@ -1,0 +1,4 @@
+# Prettier formats TypeScript only. CSS, HTML, Markdown and JSON are laid out by hand.
+*.*
+!*.ts
+!*.tsx

@@ -1,0 +1,138 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #0b1222;
+  color: #f8fafc;
+}
+
+.bench-root {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.bench-hud {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 50;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid #334155;
+  font: 12px/1.4 ui-monospace, monospace;
+  color: #cbd5e1;
+  pointer-events: none;
+}
+
+.bench-node {
+  width: 100%;
+  height: 100%;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: #1e293b;
+  border: 1px solid #475569;
+  border-radius: 8px;
+  color: #f8fafc;
+  user-select: none;
+}
+
+.bench-node-selected {
+  border-color: #38bdf8;
+  outline: 2px solid rgba(56, 189, 248, 0.45);
+}
+
+.bench-drag-area {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  cursor: grab;
+}
+
+.bench-tag {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: #94a3b8;
+}
+
+.bench-badge {
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #38bdf8;
+}
+
+.bench-badge-warn {
+  color: #facc15;
+  border-color: #854d0e;
+}
+
+.bench-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.bench-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: #e2e8f0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.bench-val {
+  font: 600 12px/1 ui-monospace, monospace;
+  color: #4ade80;
+}
+
+.bench-controls-row {
+  display: flex;
+  gap: 4px;
+}
+
+.bench-input,
+.bench-select {
+  flex: 1;
+  min-width: 0;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid #334155;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-size: 11px;
+}
+
+.bench-metrics-row {
+  display: flex;
+  justify-content: space-between;
+  font: 10px/1.2 ui-monospace, monospace;
+  color: #94a3b8;
+}
+
+/* Ensure React Flow custom node wrapper has no default white box styling */
+.react-flow__node-bench {
+  padding: 0;
+  border: none;
+  background: transparent;
+}

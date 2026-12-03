@@ -1,0 +1,30 @@
+{
+  "name": "naviiflow-bench",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4179 --strictPort",
+    "bench": "bun run scripts/run-bench.ts",
+    "bench:cpu4x": "bun run scripts/run-bench.ts --throttle 4",
+    "bench:memory": "bun run scripts/run-memory-bench.ts"
+  },
+  "dependencies": {
+    "@solidjs/web": "2.0.4",
+    "@xyflow/react": "^12.6.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "solid-js": "2.0.4"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "3.0.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@vitejs/plugin-react": "^6.3.0",
+    "playwright": "^1.52.0",
+    "typescript": "^5.8.3",
+    "vite": "^8.3.1"
+  }
+}

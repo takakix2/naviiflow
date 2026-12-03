@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+*.local
+bench/results-*.json
+
+# Private development notes: branch "handoff" (not published), checked out here with
+#   git worktree add .handoff handoff
+.handoff/

@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  NaviiFlow icon.
+
+  Meaning: one node feeding two, joined by the S-shaped edges a node graph draws.
+  The boxes are drawn large and the edges short on purpose: it is a mark, not a
+  diagram, and the shape has to survive at 16 px.
+
+  The edges are drawn first and the boxes, filled with the background colour, on top,
+  so each edge leaves and enters a box cleanly.
+
+  Grammar shared with the other Navii app icons: a 128 x 128 tile with rx 28 on
+  #0b0f19, a 6 px rounded stroke, and one gradient running from the top left to the
+  bottom right of the whole mark. Colour: a steel blue near the SolidJS logo,
+  #8ec5f0 -> #518ac8 -> #2f5f9e.
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="flowGrad" gradientUnits="userSpaceOnUse" x1="18.1" y1="21.5" x2="109.9" y2="106.5">
+      <stop offset="0%" stop-color="#8ec5f0"/>
+      <stop offset="55%" stop-color="#518ac8"/>
+      <stop offset="100%" stop-color="#2f5f9e"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="128" height="128" rx="28" fill="#0b0f19"/>
+
+  <g stroke="url(#flowGrad)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" d="M35.1 64 C77.6 64 50.4 35.1 92.9 35.1"/>
+    <path fill="none" d="M35.1 64 C77.6 64 50.4 92.9 92.9 92.9"/>
+    <rect x="16.4" y="47.85" width="37.4" height="32.3" rx="9.35" fill="#0b0f19"/>
+    <rect x="74.2" y="18.95" width="37.4" height="32.3" rx="9.35" fill="#0b0f19"/>
+    <rect x="74.2" y="76.75" width="37.4" height="32.3" rx="9.35" fill="#0b0f19"/>
+  </g>
+</svg>
